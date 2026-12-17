@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuthStore } from '../store/authStore'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton'
 import * as api from '../api/index'
 import { Eye, EyeOff } from 'lucide-react'
 
@@ -19,6 +20,38 @@ export const RegisterPage = () => {
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
 
+<<<<<<< HEAD
+=======
+  const validate = () => {
+    const newErrors = {}
+
+    if (!username) {
+      newErrors.username = 'Username is required'
+    } else if (username.length < 3) {
+      newErrors.username = 'Username must be at least 3 characters'
+    }
+
+    if (!email) {
+      newErrors.email = 'Email is required'
+    } else if (!validateEmail(email)) {
+      newErrors.email = 'Please enter a valid email'
+    }
+
+    if (!password) {
+      newErrors.password = 'Password is required'
+    } else if (!validatePassword(password)) {
+      newErrors.password = 'Password must be at least 8 characters'
+    }
+
+    if (password !== confirmPassword) {
+      newErrors.confirmPassword = 'Passwords do not match'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrors({})
@@ -38,6 +71,7 @@ export const RegisterPage = () => {
       toast.success('Account created successfully!')
       navigate('/dashboard')
     } catch (error) {
+<<<<<<< HEAD
       console.error('[REGISTER] Error:', error)
       
       if (error.errors) {
@@ -47,6 +81,10 @@ export const RegisterPage = () => {
         setErrors({ form: error.message || 'Registration failed' })
         toast.error(error.message || 'Registration failed')
       }
+=======
+      const errorMessage = error?.message || error?.data?.message || 'Registration failed. Please try again.'
+      toast.error(errorMessage)
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
     } finally {
       setIsLoading(false)
     }
@@ -63,12 +101,15 @@ export const RegisterPage = () => {
             <p className="text-text-muted font-light">Join DEVDOP and start pair programming</p>
           </div>
 
+<<<<<<< HEAD
           {errors.form && (
             <div className="bg-accent-red/10 border border-accent-red/30 text-accent-red p-4 rounded-lg text-sm">
               {errors.form}
             </div>
           )}
 
+=======
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Username"
@@ -130,7 +171,22 @@ export const RegisterPage = () => {
             </Button>
           </form>
 
+<<<<<<< HEAD
           <div className="text-center text-sm">
+=======
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border/30" />
+            </div>
+            <span className="relative px-3 bg-elevated text-xs text-text-muted uppercase tracking-wider">
+              Or continue with
+            </span>
+          </div>
+
+          <GoogleSignInButton onSuccessRedirect="/dashboard" />
+
+          <div className="text-center text-sm pt-2">
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
             <span className="text-text-muted">Already have an account? </span>
             <Link to="/login" className="text-accent-red hover:underline font-semibold transition-colors">
               Sign in

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* ── BACKEND INTEGRATION POINTS ──
    - Emit code changes: socket.emit('code-change', { code, language })
    - Listen for remote changes: socket.on('code-change')
@@ -5,13 +6,19 @@
    - Current status: Editor UI with sync integration
 */
 
+=======
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
 import { useEffect, useRef } from 'react'
 import { Editor } from '@monaco-editor/react'
 import { useSocket } from '../../hooks/useSocket'
 import { useRoomStore } from '../../store/roomStore'
 import { useAuthStore } from '../../store/authStore'
 import { SOCKET_EVENTS } from '../../utils/constants'
+<<<<<<< HEAD
 import { getColorForUser } from '../../utils/helpers'
+=======
+import { defaultEditorOptions, defineMonacoTheme } from './editorConfig'
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
 
 export const CodeEditor = ({
   value,
@@ -21,17 +28,23 @@ export const CodeEditor = ({
   height = '100%',
 }) => {
   const { socket, on, off, emit } = useSocket()
+<<<<<<< HEAD
   const { user } = useAuthStore()
   const { roomId, files, activeFile, updateFile, cursorPositions, setCursor, removeCursor } = useRoomStore()
   const editorRef = useRef(null)
   const decorationsRef = useRef({})
 
   const currentFile = files.find(f => f.name === activeFile) || files[0]
+=======
+  const { roomId } = useRoomStore()
+  const emitTimerRef = useRef(null)
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
 
   useEffect(() => {
     if (!socket || !roomId) return
 
     const handleCodeChange = (data) => {
+<<<<<<< HEAD
       updateFile(data.fileName, data.content)
     }
 
@@ -48,6 +61,14 @@ export const CodeEditor = ({
     const handleUserLeft = (data) => {
       // data: { userId, username }
       removeCursor(data.userId)
+=======
+      if (data.senderId && data.senderId === socket.id) {
+        return
+      }
+      if (data.code !== undefined && data.code !== value) {
+        onChange(data.code)
+      }
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
     }
 
     on(SOCKET_EVENTS.CODE_CHANGE, handleCodeChange)
@@ -59,6 +80,7 @@ export const CodeEditor = ({
       off(SOCKET_EVENTS.CURSOR_MOVE, handleCursorMove)
       off(SOCKET_EVENTS.USER_LEFT, handleUserLeft)
     }
+<<<<<<< HEAD
   }, [socket, roomId, on, off, updateFile, setCursor, removeCursor, user?._id])
 
   // Update cursor decorations when cursorPositions change
@@ -148,6 +170,26 @@ export const CodeEditor = ({
         fileName: activeFile,
         content: newValue
       })
+=======
+  }, [socket, roomId, on, off, onChange, value])
+
+  const handleChange = (val) => {
+    const newValue = val || ''
+    onChange(newValue)
+
+    if (roomId) {
+      if (emitTimerRef.current) {
+        clearTimeout(emitTimerRef.current)
+      }
+
+      emitTimerRef.current = setTimeout(() => {
+        emit(SOCKET_EVENTS.CODE_CHANGE, {
+          roomId,
+          code: newValue,
+          language,
+        })
+      }, 150)
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
     }
   }
 
@@ -162,42 +204,10 @@ export const CodeEditor = ({
         onMount={handleEditorDidMount}
         theme="vs-dark"
         options={{
-          minimap: { enabled: false },
-          fontSize: 13,
-          fontFamily: 'JetBrains Mono',
-          padding: { top: 16, bottom: 16 },
-          lineNumbers: 'on',
-          lineNumbersMinChars: 3,
-          scrollBeyondLastLine: false,
-          wordWrap: 'on',
-          automaticLayout: true,
+          ...defaultEditorOptions,
           readOnly,
-          formatOnPaste: true,
-          formatOnType: true,
         }}
-        beforeMount={(monaco) => {
-          // VS Dark theme customization
-          monaco.editor.defineTheme('vs-dark', {
-            base: 'vs-dark',
-            inherit: true,
-            rules: [
-              { token: 'keyword', foreground: 'ff2c2c' }, // accent-red
-              { token: 'string', foreground: 'ffd700' }, // accent-gold
-              { token: 'number', foreground: 'ffd700' }, // accent-gold
-              { token: 'entity.name.function', foreground: 'ff8c00' }, // accent-orange
-            ],
-            colors: {
-              'editor.background': '#0a0a0a',
-              'editor.foreground': '#ffffff',
-              'editor.lineNumbersBackground': '#0a0a0a',
-              'editor.lineNumbersForeground': '#707070',
-              'editorCursor.foreground': '#ff2c2c',
-              'editor.selectionBackground': '#ff2c2c30',
-              'editor.lineHighlightBackground': '#1a1a1a80',
-              'editorWhitespace.foreground': '#3a3a3a',
-            },
-          })
-        }}
+        beforeMount={defineMonacoTheme}
       />
     </div>
   )

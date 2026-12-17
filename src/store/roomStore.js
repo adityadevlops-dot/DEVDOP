@@ -28,15 +28,22 @@ export const useRoomStore = create((set) => ({
   setFollowing: (isFollowing, followedUserId = null) =>
     set({ isFollowing, followedUserId }),
 
-  setRoom: (roomCode, isHost = false, roomId = '') =>
-    set({
+  setRoom: (roomCode, isHost = false, roomId = '', initialCode = null, initialLanguage = null) =>
+    set((state) => ({
       roomCode,
       roomId,
       isHost,
+<<<<<<< HEAD
       files: [{ name: 'main.js', content: DEFAULT_CODE, language: 'javascript' }],
       activeFile: 'main.js',
       participants: [],
     }),
+=======
+      code: initialCode !== null && initialCode !== undefined ? initialCode : (state.roomCode === roomCode ? state.code : DEFAULT_CODE),
+      language: initialLanguage || (state.roomCode === roomCode ? state.language : 'javascript'),
+      participants: [],
+    })),
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
 
   setActiveFile: (fileName) => set({ activeFile: fileName }),
 
@@ -81,19 +88,20 @@ export const useRoomStore = create((set) => ({
   addParticipant: (participant) =>
     set((state) => ({
       participants: [
-        ...state.participants.filter((p) => p.id !== participant.id),
+        ...state.participants.filter((p) => String(p.id) !== String(participant.id)),
         participant,
       ],
     })),
 
   removeParticipant: (participantId) =>
     set((state) => ({
-      participants: state.participants.filter((p) => p.id !== participantId),
+      participants: state.participants.filter((p) => String(p.id) !== String(participantId)),
     })),
 
   reset: () =>
     set({
       roomCode: '',
+      roomId: '',
       language: 'javascript',
       code: DEFAULT_CODE,
       participants: [],

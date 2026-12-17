@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+<<<<<<< HEAD
 import dotenv from 'dotenv'
 import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
@@ -30,6 +31,15 @@ const connectDB = async (retries = 3) => {
     }
 
     await mongoose.connect(MONGODB_URI, {
+=======
+import { env } from './env.js'
+
+const connectDB = async (retries = 3) => {
+  try {
+    const hostName = env.MONGODB_URI.split('@')[1] ? env.MONGODB_URI.split('@')[1].split('/')[0] : 'localhost'
+    console.log(`🔗 Connecting to MongoDB host: ${hostName}`)
+    await mongoose.connect(env.MONGODB_URI, {
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
       useNewUrlParser: true,
       useUnifiedTopology: true,
     })

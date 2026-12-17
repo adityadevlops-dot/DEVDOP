@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuthStore } from '../store/authStore'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
+import { GoogleSignInButton } from '../components/auth/GoogleSignInButton'
 import * as api from '../api/index'
 import { Eye, EyeOff } from 'lucide-react'
 
@@ -18,6 +19,28 @@ export const LoginPage = () => {
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
 
+<<<<<<< HEAD
+=======
+  const validate = () => {
+    const newErrors = {}
+
+    if (!email) {
+      newErrors.email = 'Email is required'
+    } else if (!validateEmail(email)) {
+      newErrors.email = 'Please enter a valid email'
+    }
+
+    if (!password) {
+      newErrors.password = 'Password is required'
+    } else if (!validatePassword(password)) {
+      newErrors.password = 'Password must be at least 8 characters'
+    }
+
+    setErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErrors({})
@@ -30,12 +53,20 @@ export const LoginPage = () => {
       login(user, token)
       
       toast.success('Logged in successfully!')
+<<<<<<< HEAD
       const from = location.state?.from?.pathname || '/dashboard'
       navigate(from)
     } catch (error) {
       console.error('[LOGIN] Error:', error)
       const errorMessage = error?.message || 'Login failed. Please check your credentials.'
       setErrors({ form: errorMessage })
+=======
+
+      const from = location.state?.from?.pathname || '/dashboard'
+      navigate(from)
+    } catch (error) {
+      const errorMessage = error?.message || error?.data?.message || 'Login failed. Please check your credentials.'
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
       toast.error(errorMessage)
     } finally {
       setIsLoading(false)
@@ -53,12 +84,15 @@ export const LoginPage = () => {
             <p className="text-text-muted font-light">Sign in to your DEVDOP account</p>
           </div>
 
+<<<<<<< HEAD
           {errors.form && (
             <div className="bg-accent-red/10 border border-accent-red/30 text-accent-red p-4 rounded-lg text-sm">
               {errors.form}
             </div>
           )}
 
+=======
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
               label="Email or Username"
@@ -98,7 +132,22 @@ export const LoginPage = () => {
             </Button>
           </form>
 
+<<<<<<< HEAD
           <div className="text-center text-sm">
+=======
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border/30" />
+            </div>
+            <span className="relative px-3 bg-elevated text-xs text-text-muted uppercase tracking-wider">
+              Or continue with
+            </span>
+          </div>
+
+          <GoogleSignInButton onSuccessRedirect={location.state?.from?.pathname || '/dashboard'} />
+
+          <div className="text-center text-sm pt-2">
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
             <span className="text-text-muted">Don't have an account? </span>
             <Link to="/register" className="text-accent-red hover:underline font-semibold transition-colors">
               Create one

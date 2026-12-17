@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* ── BACKEND INTEGRATION POINTS ──
    - Emit code changes through Socket.io: socket.emit('code:change', { code, language })
    - Listen for remote code changes: socket.on('code:change')
@@ -16,10 +17,18 @@ export const useEditor = () => {
   
   // Debounce timer ref
   const debounceTimerRef = useRef(null)
+=======
+import { useCallback } from 'react'
+import { useRoomStore } from '../store/roomStore'
+
+export const useEditor = () => {
+  const { code, language, setCode, setLanguage } = useRoomStore()
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
 
   const handleCodeChange = useCallback(
     (newCode) => {
       setCode(newCode)
+<<<<<<< HEAD
       
       // Debounce socket emission (500ms)
       if (debounceTimerRef.current) {
@@ -38,22 +47,30 @@ export const useEditor = () => {
       }, 500)
     },
     [setCode, emit, socket, roomId, language]
+=======
+    },
+    [setCode]
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
   )
 
   const handleLanguageChange = useCallback(
     (newLanguage) => {
       setLanguage(newLanguage)
+<<<<<<< HEAD
       if (socket && roomId) {
         emit(SOCKET_EVENTS.LANGUAGE_CHANGE, { roomId, language: newLanguage })
         console.log('[EDITOR] language changed to:', newLanguage, 'emitted to socket')
       }
     },
     [setLanguage, emit, socket, roomId]
+=======
+    },
+    [setLanguage]
+>>>>>>> e2ad0d19f15763686384961c3a66f5086c5e404e
   )
 
   const resetCode = useCallback(() => {
     setCode('')
-    console.log('[EDITOR] code reset')
   }, [setCode])
 
   // Cleanup debounce timer on unmount
