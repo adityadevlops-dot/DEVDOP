@@ -1,159 +1,151 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Eye } from 'lucide-react'
 import toast from 'react-hot-toast'
-import { Button } from '../components/ui/Button'
-import { Badge } from '../components/ui/Badge'
+import { DashboardHeader } from '../components/dashboard/DashboardHeader'
+import { CodeViewModal } from '../components/dashboard/CodeViewModal'
+import { SessionList } from '../components/dashboard/SessionList'
+import { useAuthStore } from '../store/authStore'
 import * as api from '../api/index'
-import { formatDate } from '../utils/helpers'
-import { LANGUAGES } from '../utils/constants'
 
 export const DashboardPage = () => {
   const navigate = useNavigate()
+  const { user } = useAuthStore()
+
   const [sessions, setSessions] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isCreatingRoom, setIsCreatingRoom] = useState(false)
+  const [joinRoomCode, setJoinRoomCode] = useState('')
+
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedLanguage, setSelectedLanguage] = useState('all')
+
+  const [selectedSession, setSelectedSession] = useState(null)
+  const [sessionDetails, setSessionDetails] = useState(null)
+  const [isLoadingCode, setIsLoadingCode] = useState(false)
+
+  const fetchSessions = async () => {
+    setIsLoading(true)
+    try {
+      const data = await api.getSessions()
+      setSessions(Array.isArray(data) ? data : [])
+    } catch (error) {
+      toast.error('Failed to load sessions')
+      console.error(error)
+    } finally {
+      setIsLoading(false)
+    }
+  }
 
   useEffect(() => {
-    const fetchSessions = async () => {
-      try {
-        const data = await api.getSessions()
-        setSessions(data)
-      } catch (error) {
-        toast.error('Failed to load sessions')
-        console.error(error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
     fetchSessions()
   }, [])
 
   const handleCreateRoom = async () => {
+    setIsCreatingRoom(true)
     try {
       const room = await api.createRoom()
       toast.success(`Room ${room.roomCode} created!`)
       navigate(`/room/${room.roomCode}`)
     } catch (error) {
-      toast.error('Failed to create room')
+      const errorMsg = error?.message || error?.data?.message || 'Failed to create room'
+      toast.error(errorMsg)
+    } finally {
+      setIsCreatingRoom(false)
     }
   }
 
-  const getLanguageBadge = (langId) => {
-    const variantMap = {
-      javascript: 'gold',
-      typescript: 'purple',
-      python: 'red',
-      java: 'orange',
-      cpp: 'green',
-      csharp: 'red',
-      go: 'teal',
-      rust: 'orange',
+  const handleJoinByCode = (e) => {
+    e.preventDefault()
+    const code = joinRoomCode.trim().toUpperCase()
+    if (!code) {
+      toast.error('Please enter a room code')
+      return
     }
-    const label = LANGUAGES.find((l) => l.id === langId)?.label || langId
-    return (
-      <Badge variant={variantMap[langId] || 'default'} size="sm">
-        {label}
-      </Badge>
-    )
+    navigate(`/room/${code}`)
   }
+
+  const handleViewCode = async (session) => {
+    setSelectedSession(session)
+    setIsLoadingCode(true)
+    try {
+      const details = await api.getSession(session.id)
+      setSessionDetails(details)
+    } catch (error) {
+      console.error('Failed to load session details:', error)
+      toast.error('Could not fetch session code')
+      setSessionDetails({
+        files: [{ name: 'main.js', content: '// No code recorded in history', language: session.language || 'javascript' }],
+      })
+    } finally {
+      setIsLoadingCode(false)
+    }
+  }
+
+  const filteredSessions = useMemo(() => {
+    return sessions.filter((s) => {
+      const matchesSearch =
+        searchQuery === '' ||
+        (s.roomCode && s.roomCode.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (s.participants && s.participants.some((p) => p.toLowerCase().includes(searchQuery.toLowerCase())))
+      const matchesLang =
+        selectedLanguage === 'all' || s.language?.toLowerCase() === selectedLanguage.toLowerCase()
+      return matchesSearch && matchesLang
+    })
+  }, [sessions, searchQuery, selectedLanguage])
+
+  const stats = useMemo(() => {
+    const total = sessions.length
+    const uniqueParticipants = new Set()
+    sessions.forEach((s) => {
+      if (Array.isArray(s.participants)) {
+        s.participants.forEach((p) => uniqueParticipants.add(p))
+      }
+    })
+    const languagesCount = new Set(sessions.map((s) => s.language).filter(Boolean)).size
+    return {
+      total,
+      collaborators: uniqueParticipants.size,
+      languages: languagesCount,
+    }
+  }, [sessions])
 
   return (
-    <div className="min-h-screen bg-primary">
-      {/* Header */}
-      <div className="bg-surface border-b border-border py-8 px-6">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-text-primary">Dashboard</h1>
-            <p className="text-text-muted mt-2">Your past pair programming sessions</p>
-          </div>
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleCreateRoom}
-            className="flex items-center gap-2"
-          >
-            <Plus size={20} />
-            Create New Room
-          </Button>
-        </div>
-      </div>
+    <div className="min-h-screen bg-primary text-text-primary">
+      <DashboardHeader
+        username={user?.username}
+        sessionCount={sessions.length}
+        stats={stats}
+        joinRoomCode={joinRoomCode}
+        setJoinRoomCode={setJoinRoomCode}
+        onJoinByCode={handleJoinByCode}
+        onCreateRoom={handleCreateRoom}
+        isCreatingRoom={isCreatingRoom}
+        onRefresh={fetchSessions}
+        isLoading={isLoading}
+      />
 
-      {/* Content */}
-      <div className="px-6 py-8">
-        <div className="max-w-6xl mx-auto">
-          {isLoading ? (
-            <div className="text-center py-12">
-              <p className="text-text-muted">Loading sessions...</p>
-            </div>
-          ) : Array.isArray(sessions) && sessions.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-text-muted mb-4">No sessions yet. Create your first room!</p>
-              <Button
-                variant="primary"
-                onClick={handleCreateRoom}
-              >
-                Create Room
-              </Button>
-            </div>
-          ) : (
-            <div className="grid gap-6">
-              {sessions.map((session) => (
-                <div
-                  key={session.id}
-                  className="bg-elevated border border-border rounded-card p-6 hover:border-accent-blue transition-colors"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="space-y-3 flex-1">
-                      {/* Room Code */}
-                      <div className="flex items-center gap-3">
-                    <code className="text-lg font-mono font-bold text-accent-red">
-                          {session.roomCode}
-                        </code>
-                        {getLanguageBadge(session.language)}
-                      </div>
+      <SessionList
+        sessions={filteredSessions}
+        isLoading={isLoading}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
+        onViewCode={handleViewCode}
+        onEnterRoom={(code) => navigate(`/room/${code}`)}
+        onCreateRoom={handleCreateRoom}
+      />
 
-                      {/* Date & Duration */}
-                      <p className="text-sm text-text-muted">
-                        {formatDate(session.date)} • {session.duration}
-                      </p>
-
-                      {/* Participants */}
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-text-muted">Participants:</span>
-                        <div className="flex gap-1">
-                          {session.participants.map((p, idx) => (
-                            <Badge
-                              key={idx}
-                              variant="default"
-                              size="xs"
-                            >
-                              {p}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action */}
-                    <Button
-                      variant="secondary"
-                      size="md"
-                      className="flex items-center gap-2 ml-4"
-                      onClick={() => {
-                        toast.info('Code view not yet implemented')
-                      }}
-                    >
-                      <Eye size={16} />
-                      View Code
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      <CodeViewModal
+        selectedSession={selectedSession}
+        sessionDetails={sessionDetails}
+        isLoadingCode={isLoadingCode}
+        onClose={() => {
+          setSelectedSession(null)
+          setSessionDetails(null)
+        }}
+      />
     </div>
   )
 }
+

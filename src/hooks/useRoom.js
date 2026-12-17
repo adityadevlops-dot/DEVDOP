@@ -160,7 +160,11 @@ export const useRoom = (roomCode) => {
 
     // Cleanup: leave room
     return () => {
-      // TODO: Emit leave event
+      // Emit leave event to notify other participants
+      emit(SOCKET_EVENTS.LEAVE_ROOM, {
+        userId: user?.id || user?._id,
+        username: user?.username
+      })
       off(SOCKET_EVENTS.ROOM_USERS, handleRoomUsers)
       off(SOCKET_EVENTS.USER_JOINED, handleUserJoined)
       off(SOCKET_EVENTS.USER_LEFT, handleUserLeft)

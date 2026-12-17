@@ -35,6 +35,15 @@ const roomSchema = new mongoose.Schema(
       type: String,
       default: '// Start coding here...\n',
     },
+    files: [
+      {
+        name: { type: String, default: 'main.js' },
+        content: { type: String, default: '// Start coding here... \n' },
+        language: { type: String, default: 'javascript' },
+      },
+    ],
+    activeFile: { type: String, default: 'main.js' },
+
     language: {
       type: String,
       enum: ['javascript', 'python', 'java', 'cpp', 'go', 'typescript', 'rust', 'c'],

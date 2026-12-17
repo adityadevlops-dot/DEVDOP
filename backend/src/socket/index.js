@@ -1,7 +1,7 @@
 import { Server } from 'socket.io'
 import { verifyToken } from '../utils/generateToken.js'
 import { handleRoomJoin, handleRoomLeave, handleKickUser, handleLockRoom, handleDisconnect } from './roomHandler.js'
-import { handleCodeChange, handleCursorMove, handleLanguageChange } from './codeHandler.js'
+import { handleCodeChange, handleCursorMove, handleFollowUser, handleLanguageChange } from './codeHandler.js'
 import { handleChatMessage } from './chatHandler.js'
 import { handleWebRTCSignaling } from './rtcHandler.js'
 
@@ -15,7 +15,13 @@ export const setupSocketIO = (server) => {
 
   const io = new Server(server, {
     cors: {
-      origin: corsOrigins,
+      origin: (origin, callback) => {
+        if (!origin || corsOrigins.includes(origin) || (process.env.NODE_ENV !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+          callback(null, true)
+        } else {
+          callback(new Error(`Socket origin ${origin} not allowed`))
+        }
+      },
       methods: ['GET', 'POST'],
       credentials: true,
     },

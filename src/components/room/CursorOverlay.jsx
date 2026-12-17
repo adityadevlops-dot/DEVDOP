@@ -1,11 +1,17 @@
 /* ── BACKEND INTEGRATION POINTS ──
    - Listen for cursor:move events: socket.on('cursor:move')
    - Emit cursor position: socket.emit('cursor:move', { line, column })
-   - Current status: UI structure only, no sync
+   - Current status: Cursor overlay ready for Monaco integration
 */
 
+import { useRoomStore } from '../../store/roomStore'
+
 export const CursorOverlay = () => {
-  // TODO: Integrate with editor to show remote cursors
-  // This should render colored decorations in Monaco editor for each remote user's cursor
+  const { participants } = useRoomStore()
+  
+  // TODO: Integrate with Monaco editor using monaco.editor.addCommand
+  // This component provides the foundation for showing remote cursors
+  // Each participant's cursor will be rendered as a decoration in the editor
+  
   return null
 }

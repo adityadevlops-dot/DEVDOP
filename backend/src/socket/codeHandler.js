@@ -5,7 +5,7 @@ let codeChangeDebounce = {}
 
 export const handleCodeChange = (io, socket) => {
   socket.on(SOCKET_EVENTS.CODE_CHANGE, async (data) => {
-    const { roomId, code, language } = data
+    const { roomId, fileName, content } = data
 
     // Debounce code saves (500ms)
     if (codeChangeDebounce[roomId]) {
@@ -17,10 +17,13 @@ export const handleCodeChange = (io, socket) => {
         // Save code to session
         const session = await Session.findOne({ roomId })
         if (session) {
-          session.code = code
-          session.language = language || session.language
-          await session.save()
-          console.log(`💾 Code saved for room ${roomId}`)
+          const fileIndex = session.files.findIndex(f => f.name === fileName)
+          if (fileIndex !== -1) {
+            session.files[fileIndex].content = content
+            session.activeFile = fileName
+            await session.save()
+            console.log(`💾 Code saved for file ${fileName} in room ${roomId}`)
+          }
         }
       } catch (error) {
         console.error('[CODE] Error saving code:', error)
@@ -28,8 +31,8 @@ export const handleCodeChange = (io, socket) => {
     }, 500)
 
     // Broadcast to other users in room
-    socket.to(roomId).emit(SOCKET_EVENTS.CODE_CHANGE, { code, language })
-    console.log(`📝 Code changed in room ${roomId}`)
+    socket.to(roomId).emit(SOCKET_EVENTS.CODE_CHANGE, { fileName, content })
+    console.log(`📝 Code changed in file ${fileName} in room ${roomId}`)
   })
 }
 
@@ -43,6 +46,14 @@ export const handleCursorMove = (io, socket) => {
       column,
       username,
     })
+  })
+}
+
+export const handleFollowUser = (io, socket) => {
+  socket.on(SOCKET_EVENTS.FOLLOW_USER, (data) => {
+    const { roomId, userId, line, column } = data
+    // Emit to other users
+    socket.to(roomId).emit(SOCKET_EVENTS.FOLLOW_USER, { userId, line, column })
   })
 }
 

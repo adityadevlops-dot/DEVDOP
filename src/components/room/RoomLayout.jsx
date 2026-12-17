@@ -22,6 +22,8 @@ import { ParticipantSidebar } from './ParticipantSidebar'
 import { VideoPanel } from '../video/VideoPanel'
 import { ChatPanel } from '../chat/ChatPanel'
 import { CursorOverlay } from './CursorOverlay'
+import { FileExplorerPanel } from './FileExplorerPanel'
+import { SessionHistoryPanel } from './SessionHistoryPanel'
 
 export const RoomLayout = () => {
   const { roomCode } = useParams()
@@ -65,8 +67,8 @@ export const RoomLayout = () => {
 
   return (
     <div className="h-screen w-full bg-primary flex">
-      {/* Left Panel: Video + Participants (200px) */}
-      <div className="w-52 border-r border-border flex flex-col">
+      {/* Left Panel: Video + File Explorer (160px) */}
+      <div className="w-40 flex flex-col border-r border-border">
         <VideoPanel
           localStream={localStream}
           remoteStream={remoteStream}
@@ -75,6 +77,7 @@ export const RoomLayout = () => {
           isMicOn={isMicOn}
           isCamOn={isCamOn}
         />
+        <FileExplorerPanel />
         <ParticipantSidebar />
       </div>
 
@@ -94,8 +97,9 @@ export const RoomLayout = () => {
         </div>
       </div>
 
-      {/* Right Panel: Chat (220px) */}
-      <div className="w-56 border-l border-border">
+      {/* Right Panel: Chat + Session History (220px) */}
+      <div className="w-56 flex flex-col border-l border-border">
+        <SessionHistoryPanel />
         <ChatPanel />
       </div>
     </div>

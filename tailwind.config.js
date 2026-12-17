@@ -7,38 +7,57 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: "#0a0a0a",
-        surface: "#1a1a1a",
-        elevated: "#2d2d2d",
-        border: "#3a3a3a",
-        "text-primary": "#ffffff",
-        "text-muted": "#a0a0a0",
-        "text-hint": "#707070",
-        "accent-red": "#ff2c2c",
-        "accent-red-dark": "#cc0000",
-        "accent-red-light": "#ff5252",
-        "accent-gold": "#ffd700",
-        "accent-green": "#00d652",
-        "accent-purple": "#d946ef",
-        "accent-orange": "#ff8c00",
-        "accent-teal": "#00d9ff",
+        // VS Code-inspired dark theme colors
+        primary: "#0a0a0a",           // Main background
+        surface: "#1a1a1a",            // Secondary background (editor)
+        elevated: "#252526",           // Tertiary background (sidebar)
+        border: "#3c3c3c",             // Borders & separators
+        "text-primary": "#d4d4d4",     // Main text
+        "text-muted": "#9aa2b9",       // Secondary text
+        "text-hint": "#6a6d83",           // Hint text
+        "text-inverse": "#ffffff",     // Text on colored backgrounds
+        "accent-blue": "#4ec9b0",      // VS Code teal blue
+        "accent-teal": "#00d9ff",      // Teal
+        "accent-purple": "#c586bf",    // VS Code purple
+        "accent-pink": "#d69d85",      // VS Code pink
+        "accent-green": "#00d652",     // Green
+        "accent-yellow": "#dcdcaa",    // VS Code yellow
+        "accent-gold": "#ffd700",      // Gold
+        "accent-orange": "#ff8c00",    // Orange
+        "accent-red": "#f14c4c",       // VS Code red
       },
       fontFamily: {
         mono: ["'Fira Code'", "monospace"],
-        sans: ["'Poppins'", "sans-serif"],
-        display: ["'Orbitron'", "sans-serif"],
+        sans: ["'JetBrains Mono'", "monospace"],
+        display: ["'Fira Code'", "monospace"],
       },
       fontSize: {
+        sm: "12px",
+        base: "14px",
+        lg: "16px",
+        xl: "18px",
         code: "13px",
       },
       borderRadius: {
+        sm: "4px",
+        DEFAULT: "6px",
+        md: "8px",
         button: "6px",
-        card: "8px",
-        modal: "12px",
+        card: "6px",
+        modal: "8px",
       },
       boxShadow: {
-        'glow-red': '0 0 20px rgba(255, 44, 44, 0.3)',
-        'glow-red-lg': '0 0 30px rgba(255, 44, 44, 0.4)',
+        glow: "0 0 0 1px rgba(60, 60, 60, 0.5)",
+        "glow-inner": "inset 0 1px 0 rgba(255, 255, 255, 0.1)",
+      },
+      spacing: {
+        xs: "4px",
+        sm: "8px",
+        md: "12px",
+        lg: "16px",
+        xl: "24px",
+        "3": "12px",
+        "4": "16px",
       },
     },
   },

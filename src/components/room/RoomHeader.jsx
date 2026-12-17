@@ -1,4 +1,4 @@
-import { Copy, LogOut } from 'lucide-react'
+import { Copy, LogOut, Target, Users } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useRoomStore } from '../../store/roomStore'
 import { Button } from '../ui/Button'
@@ -68,8 +68,20 @@ export const RoomHeader = () => {
         <LanguageSelect value={language} onChange={setLanguage} />
       </div>
 
-      {/* Right: Leave Button */}
+      {/* Right: Actions */}
       <div className="flex items-center gap-3">
+        <Button
+          variant="outline"
+          size="md"
+          onClick={() => {
+            // Follow users action - opens participant list for following
+            console.log('[ACTION] Open follow users modal')
+          }}
+          className="flex items-center gap-2"
+        >
+          <Users size={18} />
+          <span className="hidden sm:inline">Follow Users</span>
+        </Button>
         <Button
           variant="danger"
           size="md"

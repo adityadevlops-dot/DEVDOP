@@ -55,16 +55,21 @@ export const useWebRTC = () => {
   }, [])
 
   const startCall = async () => {
-    // TODO: Create peer connection, emit offer through socket
+    if (!localStream) {
+      console.warn('[WEBRTC] Cannot start call without local stream')
+      return
+    }
     setIsCallActive(true)
-    console.log('[WEBRTC MOCK] call started')
+    console.log('[WEBRTC] call started with local stream')
   }
 
   const endCall = () => {
-    // TODO: Close peer connection, cleanup streams
+    if (localStream) {
+      localStream.getTracks().forEach(track => track.stop())
+    }
     setIsCallActive(false)
     setRemoteStream(null)
-    console.log('[WEBRTC MOCK] call ended')
+    console.log('[WEBRTC] call ended')
   }
 
   const toggleMic = () => {

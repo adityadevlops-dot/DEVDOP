@@ -10,7 +10,7 @@ export const createRoom = async (req, res, next) => {
     const username = req.user.username
 
     if (!name) {
-      return res.status(400).json({ message: 'Room name required' })
+      return res.status(400).json({ success: false, message: 'Room name required' })
     }
 
     const roomCode = generateRoomCode()
@@ -123,7 +123,7 @@ export const closeRoom = async (req, res, next) => {
     const room = await Room.findByIdAndDelete(roomId)
 
     if (!room) {
-      return res.status(404).json({ message: 'Room not found' })
+      return res.status(404).json({ success: false, message: 'Room not found' })
     }
 
     // Also delete associated session

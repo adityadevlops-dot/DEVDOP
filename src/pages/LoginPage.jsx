@@ -5,60 +5,37 @@ import { useAuthStore } from '../store/authStore'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 import * as api from '../api/index'
-import { validateEmail, validatePassword } from '../utils/helpers'
+import { Eye, EyeOff } from 'lucide-react'
 
 export const LoginPage = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuthStore()
 
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
 
-  const validate = () => {
-    const newErrors = {}
-
-    if (!email) {
-      newErrors.email = 'Email is required'
-    } else if (!validateEmail(email)) {
-      newErrors.email = 'Please enter a valid email'
-    }
-
-    if (!password) {
-      newErrors.password = 'Password is required'
-    } else if (!validatePassword(password)) {
-      newErrors.password = 'Password must be at least 6 characters'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
   const handleSubmit = async (e) => {
     e.preventDefault()
-
-    if (!validate()) return
-
+    setErrors({})
     setIsLoading(true)
+
     try {
-      const { user, token } = await api.login(email, password)
+      const { user, token } = await api.login(identifier, password)
       
-      // Store token in localStorage
       localStorage.setItem('token', token)
-      
-      // Store user in Zustand (which persists to localStorage)
       login(user, token)
       
       toast.success('Logged in successfully!')
-
-      // Redirect to intended page or dashboard
       const from = location.state?.from?.pathname || '/dashboard'
       navigate(from)
     } catch (error) {
       console.error('[LOGIN] Error:', error)
-      const errorMessage = error?.message || error?.data?.message || 'Login failed. Please check your credentials.'
+      const errorMessage = error?.message || 'Login failed. Please check your credentials.'
+      setErrors({ form: errorMessage })
       toast.error(errorMessage)
     } finally {
       setIsLoading(false)
@@ -67,38 +44,48 @@ export const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-primary flex items-center justify-center px-6 relative">
-      {/* Gradient background */}
       <div className="fixed top-0 right-0 w-96 h-96 bg-accent-red/5 rounded-full blur-3xl -z-10" />
       
       <div className="w-full max-w-md">
         <div className="bg-elevated/50 border border-border/50 rounded-2xl p-8 space-y-6 backdrop-blur-sm">
-          {/* Header */}
           <div className="space-y-3 text-center">
             <h1 className="text-3xl font-bold text-text-primary">Welcome back</h1>
             <p className="text-text-muted font-light">Sign in to your DEVDOP account</p>
           </div>
 
-          {/* Form */}
+          {errors.form && (
+            <div className="bg-accent-red/10 border border-accent-red/30 text-accent-red p-4 rounded-lg text-sm">
+              {errors.form}
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="Email"
-              type="email"
+              label="Email or Username"
+              type="text"
               placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              error={errors.email}
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
               disabled={isLoading}
             />
 
-            <Input
-              label="Password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={errors.password}
-              disabled={isLoading}
-            />
+            <div className="relative">
+              <Input
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={isLoading}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-10 text-text-muted"
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
 
             <Button
               variant="primary"
@@ -111,14 +98,6 @@ export const LoginPage = () => {
             </Button>
           </form>
 
-          {/* Divider */}
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border/30" />
-            </div>
-          </div>
-
-          {/* Footer */}
           <div className="text-center text-sm">
             <span className="text-text-muted">Don't have an account? </span>
             <Link to="/register" className="text-accent-red hover:underline font-semibold transition-colors">

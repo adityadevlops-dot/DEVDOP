@@ -18,15 +18,32 @@ export const SOCKET_EVENTS = {
   JOIN_ROOM: 'join-room',
   LEAVE_ROOM: 'leave-room',
   ROOM_USERS: 'room-users',
+  USER_JOINED: 'user-joined',
+  USER_LEFT: 'user-left',
+  KICK_USER: 'kick-user',
+  LOCK_ROOM: 'lock-room',
+  
+  // Code events
   CODE_CHANGE: 'code-change',
   LANGUAGE_CHANGE: 'language-change',
   CURSOR_MOVE: 'cursor-move',
+
+  // Chat events
   CHAT_MESSAGE: 'chat-message',
   RECEIVE_CHAT: 'receive-chat',
-  USER_JOINED: 'user-joined',
-  USER_LEFT: 'user-left',
+
+  // WebRTC signaling
+  WEBRTC_OFFER: 'webrtc-offer',
+  WEBRTC_ANSWER: 'webrtc-answer',
+  ICE_CANDIDATE: 'ice-candidate',
+
+  // Presence
+  FOLLOW_USER: 'follow-user',
+
+  // Call events
   CALL_START: 'call:start',
   CALL_END: 'call:end',
+
   ERROR: 'error',
 }
 

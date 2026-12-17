@@ -163,4 +163,17 @@ export const closeRoom = async (roomId) => {
   }
 }
 
+
+/**
+ * Get session details
+ */
+export const getSession = async (sessionId) => {
+  try {
+    const response = await api.get(`/sessions/${sessionId}`)
+    return response.data.data
+  } catch (error) {
+    throw error.response?.data || { message: 'Failed to get session details' }
+  }
+}
+
 export default api

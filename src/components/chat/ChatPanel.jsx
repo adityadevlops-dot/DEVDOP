@@ -110,13 +110,17 @@ export const ChatPanel = () => {
             No messages yet. Start chatting!
           </div>
         )}
-        {messages.map((msg) => (
+        {messages.map((msg) => {
+        const isOwnMessage = [msg.userId, msg.userId?.toString()].includes(user?._id?.toString()) || 
+                            [msg.userId, msg.userId?.toString()].includes(user?.id?.toString())
+        return (
           <ChatMessage
             key={msg.id}
             message={msg}
-            isOwn={msg.userId === (user?._id || user?.id)}
+            isOwn={isOwnMessage}
           />
-        ))}
+        )
+      })}
         <div ref={messagesEndRef} />
       </div>
 

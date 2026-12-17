@@ -1,20 +1,24 @@
 /* ── BACKEND INTEGRATION POINTS ──
    - Listen for user:joined/left events to update participants
    - Emit kick event when removing guest: socket.emit('participant:kick', { userId })
-   - Current status: Displays mock participants
+   - Current status: Full kick functionality with socket integration
 */
 
 import { X } from 'lucide-react'
 import { useRoomStore } from '../../store/roomStore'
+import { useSocket } from '../../hooks/useSocket'
+import { SOCKET_EVENTS } from '../../utils/constants'
 import { Avatar } from '../ui/Avatar'
 import { Badge } from '../ui/Badge'
 
 export const ParticipantSidebar = () => {
-  const { participants = [], isHost } = useRoomStore()
+  const { participants = [], isHost, removeParticipant } = useRoomStore()
+  const { emit } = useSocket()
 
   const handleKickParticipant = (participantId) => {
-    // TODO: Emit socket event to kick user
     console.log('[ROOM] kicking participant:', participantId)
+    emit(SOCKET_EVENTS.KICK_USER, { userId: participantId })
+    removeParticipant(participantId)
   }
 
   return (

@@ -22,6 +22,9 @@ export const SOCKET_EVENTS = {
   WEBRTC_ANSWER: 'webrtc-answer',
   ICE_CANDIDATE: 'ice-candidate',
 
+  // Presence
+  FOLLOW_USER: 'follow-user',
+
   // Errors
   ERROR: 'error',
 }

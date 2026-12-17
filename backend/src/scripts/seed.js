@@ -46,8 +46,8 @@ const seed = async () => {
     await User.deleteMany({})
     console.log('🗑️  Cleared existing users')
 
-    // Create seed users
-    const createdUsers = await User.insertMany(seedUsers)
+    // Create seed users via User.create so pre('save') password hashing runs
+    const createdUsers = await User.create(seedUsers)
     console.log(`✅ Seeded ${createdUsers.length} users:`)
     createdUsers.forEach((user) => {
       console.log(`  👤 ${user.username} (${user.email})`)

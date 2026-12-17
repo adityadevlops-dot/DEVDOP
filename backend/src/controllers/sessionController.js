@@ -36,7 +36,7 @@ export const getSession = async (req, res, next) => {
     const session = await Session.findById(sessionId).populate('roomId')
 
     if (!session) {
-      return res.status(404).json({ message: 'Session not found' })
+      return res.status(404).json({ success: false, message: 'Session not found' })
     }
 
     res.json({
@@ -56,14 +56,14 @@ export const runSessionCode = async (req, res, next) => {
     const session = await Session.findById(sessionId)
 
     if (!session) {
-      return res.status(404).json({ message: 'Session not found' })
+      return res.status(404).json({ success: false, message: 'Session not found' })
     }
 
     // Get language ID for Judge0
     const languageId = JUDGE0_LANGUAGES[language || 'javascript']
 
     if (!languageId) {
-      return res.status(400).json({ message: 'Unsupported language' })
+      return res.status(400).json({ success: false, message: 'Unsupported language' })
     }
 
     // Execute code
@@ -84,6 +84,7 @@ export const runSessionCode = async (req, res, next) => {
       data: result,
     })
   } catch (error) {
+    console.error('[SESSIONS] error:', error)
     next(error)
   }
 }
@@ -97,7 +98,7 @@ export const quickRunCode = async (req, res, next) => {
     const languageId = JUDGE0_LANGUAGES[language || 'javascript']
 
     if (!languageId) {
-      return res.status(400).json({ message: 'Unsupported language' })
+      return res.status(400).json({ success: false, message: 'Unsupported language' })
     }
 
     // Execute code
